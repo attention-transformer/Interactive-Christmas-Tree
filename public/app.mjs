@@ -12,10 +12,16 @@ const cameraStatus = element('camera-status');
 const cameraPill = element('camera-pill');
 const cameraFeedback = element('camera-feedback');
 const preview = element('camera-preview');
+const gestureFeedback = element('gesture-feedback');
 const gestureStatus = element('gesture-status');
+const gestureScore = element('gesture-score');
 const motionNote = element('motion-note');
+const gestureLabels = {
+  Open_Palm: '张掌', Closed_Fist: '握拳', Victory: '剪刀手',
+  Pointing_Up: '单指', Thumb_Up: '竖拇指', Thumb_Down: '拇指向下',
+  ILoveYou: '手语手势', None: '未定',
+};
 let mode = 'tree';
-let seenGesture;
 
 function setMode(next) {
   if (mode === next) return;
@@ -32,6 +38,7 @@ function setMode(next) {
 const cameraStates = {
   off: ['相机未开启', '开启手势相机', 'idle'],
   requesting: ['等待相机许可', '取消开启相机', 'pending'],
+  starting: ['正在读取相机画面', '关闭手势相机', 'pending'],
   loading: ['正在加载手势模型', '关闭手势相机', 'pending'],
   active: ['手势识别已开启', '关闭手势相机', 'active'],
   denied: ['相机权限被拒绝', '重试手势相机', 'error'],
@@ -46,17 +53,37 @@ const camera = createCamera({
     cameraPill.dataset.tone = tone;
     cameraButton.querySelector('span').textContent = button;
     cameraButton.setAttribute('aria-pressed', String(tone === 'active' || tone === 'pending'));
-    preview.hidden = state !== 'active';
+    const showPreview = state === 'starting' || state === 'loading' || state === 'active';
+    preview.hidden = !showPreview;
+    gestureFeedback.hidden = !showPreview;
     cameraFeedback.hidden = !detail;
     cameraFeedback.textContent = detail ?? '';
   },
-  showGesture(gesture) {
-    if (gesture === seenGesture) return;
-    seenGesture = gesture;
-    gestureStatus.textContent = ({
-      Open_Palm: '检测到张掌',
-      Closed_Fist: '检测到握拳',
-    })[gesture] ?? '等待单手手势';
+  showGesture({ state, gesture, score, modelLabel, source }) {
+    const palm = gesture === 'Open_Palm';
+    const hand = palm ? '张掌' : '握拳';
+    const message = {
+      'waiting-frame': '等待相机画面',
+      loading: '正在准备离线手势模型',
+      stalled: '相机画面暂未更新，请检查设备',
+      'no-hand': '未看到手，请把一只手完整放入画面',
+      multiple: '检测到多只手，请只保留一只手',
+      other: '已看到手，请朝向镜头张掌或握拳',
+      uncertain: '手势不清晰，请展开手指并保持不动',
+      tentative: `可能是${hand}，请再保持片刻`,
+      recognized: `${hand}，请保持片刻`,
+      geometry: '关键点像张掌，请保持不动',
+      confirmed: palm
+        ? (source === 'geometry' ? '已确认张掌（关键点），散成星云' : '已确认张掌，散成星云')
+        : '已确认握拳，聚拢成树',
+    }[state];
+    if (gestureFeedback.dataset.state !== state) gestureFeedback.dataset.state = state;
+    if (gestureStatus.textContent !== message) gestureStatus.textContent = message;
+    const confidence = Number.isFinite(score)
+      ? `候选 ${gestureLabels[modelLabel] ?? '其他'} ${Math.floor(score * 100)}%`
+      : '';
+    if (gestureScore.textContent !== confidence) gestureScore.textContent = confidence;
+    gestureScore.hidden = !confidence;
   },
   changeMode: setMode,
 });

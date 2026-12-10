@@ -30,27 +30,45 @@ export function createCamera({ video, report, showGesture, changeMode }) {
     const current = session;
     session = null;
     if (current) release(current);
-    gate.defer(performance.now() - 900);
-    showGesture(null);
+    gate.reset();
     report(state, detail);
   }
 
-  function run(current, now) {
+  function run(current) {
     if (current !== session) return;
-    if (now - current.lastCheck >= 65 && video.readyState >= 2 && video.currentTime !== current.lastFrame) {
+    const now = performance.now();
+    if (now - current.lastCheck >= 65 && video.readyState >= 2 && video.videoWidth && video.currentTime !== current.lastFrame) {
       current.lastCheck = now;
       current.lastFrame = video.currentTime;
       try {
-        const gesture = readGesture(current.recognizer.recognizeForVideo(video, now));
-        const confirmed = gate.sample(gesture, now);
-        showGesture(gesture);
-        if (confirmed) changeMode(confirmed === 'Open_Palm' ? 'nebula' : 'tree');
+        const result = current.recognizer.recognizeForVideo(video, now);
+        const reading = readGesture(result, video.videoWidth / video.videoHeight);
+        const gesture = reading.gesture ?? (reading.palmPose ? 'Open_Palm' : null);
+        const confirmed = gate.sample(reading, now);
+        if (!current.hasProcessedFrame) {
+          current.hasProcessedFrame = true;
+          report('active');
+        }
+        if (gesture !== current.confirmation?.gesture) current.confirmation = null;
+        if (confirmed) {
+          current.confirmation = confirmed;
+          changeMode(confirmed.gesture === 'Open_Palm' ? 'nebula' : 'tree');
+        }
+        showGesture({
+          ...reading,
+          gesture,
+          source: current.confirmation?.source,
+          state: current.confirmation ? 'confirmed' : reading.state,
+        });
       } catch {
         stop('model-error', '手势识别已中断，相机已关闭。仍可使用按钮或键盘。');
         return;
       }
+    } else if (now - Math.max(current.lastCheck, current.readyAt) > 1600) {
+      current.confirmation = null;
+      showGesture({ state: 'stalled' });
     }
-    current.frame = requestAnimationFrame((time) => run(current, time));
+    current.frame = requestAnimationFrame(() => run(current));
   }
 
   async function start() {
@@ -75,6 +93,8 @@ export function createCamera({ video, report, showGesture, changeMode }) {
         if (current === session) stop('unavailable', '相机连接已断开，仍可使用按钮或键盘。');
       }, { once: true }));
       video.srcObject = stream;
+      report('starting');
+      showGesture({ state: 'waiting-frame' });
       await video.play();
     } catch (error) {
       if (current !== session) return;
@@ -87,6 +107,7 @@ export function createCamera({ video, report, showGesture, changeMode }) {
     }
     if (current !== session) return;
     report('loading');
+    showGesture({ state: 'loading' });
     let timeout;
     let expired = false;
     const model = loadRecognizer().then((recognizer) => {
@@ -108,8 +129,10 @@ export function createCamera({ video, report, showGesture, changeMode }) {
         }),
       ]);
       if (current !== session) return;
-      report('active');
-      current.frame = requestAnimationFrame((time) => run(current, time));
+      current.readyAt = performance.now();
+      report('starting');
+      showGesture({ state: 'waiting-frame' });
+      current.frame = requestAnimationFrame(() => run(current));
     } catch {
       if (current === session) stop('model-error', '手势模型加载失败，相机已关闭。仍可使用按钮或键盘。');
     } finally {
@@ -125,6 +148,7 @@ export function createCamera({ video, report, showGesture, changeMode }) {
     stop,
     manualOverride() {
       gate.defer(performance.now());
+      if (session) session.confirmation = null;
     },
   };
 }

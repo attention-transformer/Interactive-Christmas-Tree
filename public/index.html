@@ -36,6 +36,10 @@
           <button class="button mode-button" id="gather" type="button" aria-pressed="true"><svg><use href="#icon-tree"/></svg>聚拢成树<kbd>←</kbd></button>
         </div>
       </div>
+      <div class="gesture-feedback" id="gesture-feedback" hidden>
+        <span id="gesture-status" role="status">等待相机画面</span>
+        <span id="gesture-score" hidden></span>
+      </div>
       <p class="camera-feedback" id="camera-feedback" aria-live="polite" hidden></p>
       <p class="privacy"><svg><use href="#icon-shield"/></svg>相机画面仅在本机处理，零上传、零录制</p>
     </section>
@@ -45,7 +49,6 @@
       <div class="stage-top"><span class="scene-badge"><i></i><span id="scene-status" aria-live="polite">聚合 · 圣诞树</span></span></div>
       <div class="camera-preview" id="camera-preview" hidden>
         <video id="camera-video" playsinline muted aria-label="镜像相机预览"></video>
-        <span id="gesture-status" aria-live="polite">保持单手手势片刻</span>
       </div>
       <p class="drag-hint"><svg><use href="#icon-drag"/></svg>拖动旋转</p>
       <noscript><p class="noscript">请启用 JavaScript 以显示粒子场景。</p></noscript>
