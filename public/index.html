@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080f1d">
+  <title>雪夜星树 · Solstice</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 1.8 14.6 9.4 22.2 12l-7.6 2.6-2.6 7.6-2.6-7.6L1.8 12l7.6-2.6z"/></symbol>
+    <symbol id="icon-video" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13" height="13" rx="2.5"/><path d="m15.5 10 5-3v10l-5-3"/></symbol>
+    <symbol id="icon-lights" viewBox="0 0 24 24"><path d="M10 2.5 12 8l5.5 2-5.5 2-2 5.5L8 12l-5.5-2L8 8zM18.5 13l1.1 3.4 3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4-3.4-1.1 3.4-1.1z"/></symbol>
+    <symbol id="icon-tree" viewBox="0 0 24 24"><path d="m12 2 5 7h-2l4.5 6H17l4 4H3l4-4H4.5L9 9H7zM12 19v3"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="m12 2 7 3v6c0 5-3 8-7 11-4-3-7-6-7-11V5z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="icon-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 13h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M9 16h6"/></symbol>
+    <symbol id="icon-drag" viewBox="0 0 24 24"><path d="M5 16a8 8 0 1 0 0-8L2 11m0-5v5h5"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand"><span class="brand-icon"><svg><use href="#icon-star"/></svg></span><span>SOLSTICE <small>雪夜星树</small></span></div>
+      <div class="camera-pill" id="camera-pill" data-tone="idle" role="status"><span class="status-dot"></span><span id="camera-status">相机未开启</span></div>
+    </div>
+  </header>
+  <main class="page">
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow"><span></span> 冬日手势体验</p>
+      <h1 id="title">雪夜<span>星树</span></h1>
+      <p class="description">张开手掌，圣诞树散作漫天星光。<br>握紧拳头，把星光重新聚成树。</p>
+      <div class="controls">
+        <button class="button camera-button" id="camera-button" type="button" aria-pressed="false"><svg><use href="#icon-video"/></svg><span>开启手势相机</span></button>
+        <div class="mode-controls" role="group" aria-label="场景控制">
+          <button class="button mode-button" id="scatter" type="button" aria-pressed="false"><svg><use href="#icon-lights"/></svg>散成星云<kbd>→</kbd></button>
+          <button class="button mode-button" id="gather" type="button" aria-pressed="true"><svg><use href="#icon-tree"/></svg>聚拢成树<kbd>←</kbd></button>
+        </div>
+      </div>
+      <p class="camera-feedback" id="camera-feedback" aria-live="polite" hidden></p>
+      <p class="privacy"><svg><use href="#icon-shield"/></svg>相机画面仅在本机处理，零上传、零录制</p>
+    </section>
+    <section class="stage" aria-label="粒子圣诞树场景" data-mode="tree" data-motion="full">
+      <div class="scene-sky" aria-hidden="true"></div>
+      <div id="scene" class="scene" role="img" aria-label="翡翠色和暖金色粒子聚成一棵圣诞树"></div>
+      <div class="stage-top"><span class="scene-badge"><i></i><span id="scene-status" aria-live="polite">聚合 · 圣诞树</span></span></div>
+      <div class="camera-preview" id="camera-preview" hidden>
+        <video id="camera-video" playsinline muted aria-label="镜像相机预览"></video>
+        <span id="gesture-status" aria-live="polite">保持单手手势片刻</span>
+      </div>
+      <p class="drag-hint"><svg><use href="#icon-drag"/></svg>拖动旋转</p>
+      <noscript><p class="noscript">请启用 JavaScript 以显示粒子场景。</p></noscript>
+    </section>
+    <footer class="footer">
+      <span><svg><use href="#icon-keyboard"/></svg> <kbd>→</kbd> 散开 <kbd>←</kbd> 聚合 <kbd>空格</kbd> 切换</span>
+      <span id="motion-note" hidden></span>
+    </footer>
+  </main>
+</body>
+</html>
